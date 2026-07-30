@@ -9,7 +9,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun PublicTimelinePage(
-  publicTimelineViewModel: PublicTimelineViewModel = koinViewModel()
+  publicTimelineViewModel: PublicTimelineViewModel = koinViewModel(),
 ) {
   val uiState by publicTimelineViewModel.uiState.collectAsStateWithLifecycle()
 
