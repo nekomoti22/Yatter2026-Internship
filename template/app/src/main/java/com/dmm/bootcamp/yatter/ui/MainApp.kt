@@ -1,11 +1,9 @@
 package com.dmm.bootcamp.yatter.ui
 
 import android.os.Build
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,8 +13,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.dmm.bootcamp.yatter.ui.login.LoginPage
 import com.dmm.bootcamp.yatter.ui.navigation.LoginKey
+import com.dmm.bootcamp.yatter.ui.navigation.PostKey
 import com.dmm.bootcamp.yatter.ui.navigation.PublicTimelineKey
 import com.dmm.bootcamp.yatter.ui.navigation.YatterNavKey
+import com.dmm.bootcamp.yatter.ui.post.PostPage
 import com.dmm.bootcamp.yatter.ui.timeline.PublicTimelinePage
 import org.koin.androidx.compose.koinViewModel
 import kotlin.collections.listOf
@@ -37,7 +37,7 @@ fun MainApp(mainViewModel: MainViewModel = koinViewModel()) {
     val onBack: () -> Unit = {
       if (backStack.size > 1) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-          backStack.removeFirst()
+          backStack.removeLast()
         } else {
           backStack.removeAt(backStack.lastIndex)
         }
@@ -58,7 +58,15 @@ fun MainApp(mainViewModel: MainViewModel = koinViewModel()) {
           )
         }
         entry<PublicTimelineKey> {
-          PublicTimelinePage()
+          PublicTimelinePage(
+            onNavigateToPost = { backStack.add(PostKey)},
+          )
+        }
+        entry<PostKey> {
+          PostPage(
+            onPosted = {onBack()},
+            onBack = onBack,
+          )
         }
       }
     )
