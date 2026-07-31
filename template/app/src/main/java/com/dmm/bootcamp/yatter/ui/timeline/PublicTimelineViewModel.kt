@@ -4,37 +4,52 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmm.bootcamp.yatter.domain.repository.YweetRepository
 import com.dmm.bootcamp.yatter.ui.timeline.bindingmodel.converter.YweetConverter
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+
+sealed interface PublicTimelineNavigationEvent {
+  data object NavigateToPost: PublicTimelineNavigationEvent
+}
 class PublicTimelineViewModel(
   private val yweetRepository: YweetRepository,
 ): ViewModel() {
   fun onRefresh() {
     viewModelScope.launch {
-      _uistate.update { it.copy(isRefreshing = true) }
+      _uiState.update { it.copy(isRefreshing = true) }
       fetchPublicTimeline()
-      _uistate.update { it.copy(isRefreshing = false) }
+      _uiState.update { it.copy(isRefreshing = false) }
     }
   }
   fun onResume(){
     viewModelScope.launch {
-      _uistate.update { it.copy(isLoading = true) }
+      _uiState.update { it.copy(isLoading = true) }
       fetchPublicTimeline()
-      _uistate.update { it.copy(isLoading = false) }
+      _uiState.update { it.copy(isLoading = false) }
+    }
+  }
+  private val _navigationEvent = Channel<PublicTimelineNavigationEvent>(Channel.BUFFERED)
+  val navigationEvent: Flow<PublicTimelineNavigationEvent> = _navigationEvent.receiveAsFlow()
+
+  fun onClickPost(){
+    viewModelScope.launch {
+      _navigationEvent.send(PublicTimelineNavigationEvent.NavigateToPost)
     }
   }
 
-  private val _uistate: MutableStateFlow<PublicTimelineUiState> =
+  private val _uiState: MutableStateFlow<PublicTimelineUiState> =
     MutableStateFlow(PublicTimelineUiState.empty())
-  val uiState: StateFlow<PublicTimelineUiState> = _uistate.asStateFlow()
+  val uiState: StateFlow<PublicTimelineUiState> = _uiState.asStateFlow()
 
   private suspend fun fetchPublicTimeline(){
     val yweetList = yweetRepository.findAllPublic()
-    _uistate.update {
+    _uiState.update {
       it.copy(
         yweetList = YweetConverter.convertToBindingModel(yweetList),
       )
